@@ -34,5 +34,43 @@ def get_all_tasks_db():
     con.close()
     tasks = []
     for row in rows:
-        tasks.append({"id":row["id"],"title":row["title"],"completed":row["completed"]})
+        tasks.append({"id":row["id"],"title":row["title"],"completed":bool(row["completed"])})
     return tasks
+
+
+def get_task_by_id_db(task_id):
+    con = get_db_connection()
+    cursor = con.cursor()
+    cursor.execute("SELECT * FROM tasks where id = ?" , (task_id,))
+    row = cursor.fetchone()
+    con.close()
+
+    if row is None:
+        return None
+    
+    return {
+        "id":row["id"],
+        "title":row["title"],
+        "completed":bool(row["completed"])
+    }
+
+
+
+def delete_task_by_id_db(task_id):
+    con = get_db_connection()
+    cursor = con.cursor()
+    cursor.execute("delete from tasks where id = ?" , (task_id,))
+    deleted_rows = cursor.rowcount
+    con.commit()
+    con.close()
+    return deleted_rows > 0
+
+
+def mark_task_completed_db(task_id):
+    con = get_db_connection()
+    cursor = con.cursor()
+    cursor.execute("UPDATE tasks SET completed = 1 where id = ?" , (task_id,))
+    updated_rows = cursor.rowcount
+    con.commit()
+    con.close()
+    return updated_rows > 0  
